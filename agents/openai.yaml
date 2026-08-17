@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unicode Path Bridge"
+  short_description: "Resolve Unicode paths without reading file contents"
+  default_prompt: "Use $unicode-path only when a path contains Chinese or other non-ASCII characters and the shell cannot preserve it."
