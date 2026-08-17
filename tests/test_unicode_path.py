@@ -1,8 +1,8 @@
-import json
-import subprocess
-import sys
-import tempfile
-import unittest
+from json import loads
+from subprocess import CompletedProcess, run
+from sys import executable
+from tempfile import TemporaryDirectory
+from unittest import TestCase, main
 from pathlib import Path
 
 
@@ -10,9 +10,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = PROJECT_ROOT / "scripts" / "path_bridge.py"
 
 
-class UnicodePathCliTests(unittest.TestCase):
+class UnicodePathCliTests(TestCase):
     def setUp(self) -> None:
-        self.temp_dir = tempfile.TemporaryDirectory()
+        self.temp_dir = TemporaryDirectory()
         self.root = Path(self.temp_dir.name) / "资料 与数据 #1"
         self.root.mkdir()
         self.target = self.root / "年度报告 [甲]'😀'.docx"
@@ -25,9 +25,9 @@ class UnicodePathCliTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temp_dir.cleanup()
 
-    def run_cli(self, *arguments: str) -> tuple[subprocess.CompletedProcess[str], dict]:
-        process = subprocess.run(
-            [sys.executable, str(SCRIPT), *arguments],
+    def run_cli(self, *arguments: str) -> tuple[CompletedProcess[str], dict]:
+        process = run(
+            [executable, str(SCRIPT), *arguments],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -36,7 +36,7 @@ class UnicodePathCliTests(unittest.TestCase):
         )
         self.assertNotEqual(process.stdout, "")
         self.assertEqual(process.stderr, "")
-        return process, json.loads(process.stdout)
+        return process, loads(process.stdout)
 
     def test_resolve_preserves_exact_unicode_path(self) -> None:
         process, payload = self.run_cli("resolve", "--path", str(self.target))
@@ -100,4 +100,4 @@ class UnicodePathCliTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    main()
