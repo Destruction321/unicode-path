@@ -30,6 +30,8 @@ python scripts/path_bridge.py resolve --path "C:\资料\年度报告.docx"
 
 ```powershell
 python -m unittest discover -s tests -v
+python -m compileall -q scripts
+git diff --check
 ```
 
-测试只使用临时合成样本，避免把真实文档或个人资料放入仓库。
+测试只使用临时合成样本，避免把真实文档或个人资料放入仓库。上述检查只依赖 Python 标准库和 Git，不依赖特定 AI 工具。

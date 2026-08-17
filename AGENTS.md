@@ -34,8 +34,8 @@ unicode-path/
 
 ```powershell
 python -m unittest discover -s tests -v
-python C:\Users\TNTKarma\.codex\skills\.system\skill-creator\scripts\quick_validate.py .
+python -m compileall -q scripts
 git diff --check
 ```
 
-交付前还要确认不存在 Office 依赖、文档内容处理代码或网络/子进程调用。
+这些检查只依赖 Python 标准库和 Git，不依赖特定 AI 工具。交付前还要确认不存在 Office 依赖、文档内容处理代码或网络/子进程调用。
