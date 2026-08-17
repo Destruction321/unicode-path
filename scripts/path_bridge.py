@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
 
 VERSION = 1
@@ -17,10 +18,11 @@ VERSION = 1
 def _configure_stdio() -> None:
     """Make JSON output deterministic on Windows shells and redirected pipes."""
     for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8", errors="strict")
-        except (AttributeError, ValueError):
-            pass
+        if isinstance(stream, io.TextIOWrapper):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="strict")
+            except ValueError:
+                pass
 
 
 def _error(code: str, message: str, path: str | None = None) -> dict[str, str]:
@@ -133,7 +135,7 @@ def _nonnegative(value: str) -> int:
 
 
 class _ArgumentParser(argparse.ArgumentParser):
-    def error(self, message: str) -> None:
+    def error(self, message: str) -> NoReturn:
         _emit(_result(False, errors=[_error("invalid_arguments", message)]))
         raise SystemExit(2)
 
